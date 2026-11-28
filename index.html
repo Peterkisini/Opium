@@ -337,6 +337,7 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
 #an-meters .stat:nth-child(1) .v,#an-meters .stat:nth-child(2) .v,#an-meters .stat:nth-child(5) .v{color:var(--curve)}
 .holdv{min-height:42px;display:flex;align-items:center;font:600 16px var(--font-mono);color:var(--violet)}
 </style>
+<style>.card h3{color:#5b8cff!important}.stat .v.blu{color:#5b8cff}.stat .v.grn{color:#1fb89a}.stat .v.rd{color:#f0405a}</style>
 </head><body>
 
 <div class="wrap">
@@ -415,7 +416,8 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
         <p class="hint" id="cal-note" style="margin:8px 0 0" hidden></p>
       </div>
       <div class="card" id="day" hidden></div>
-      <div class="card">
+      <div class="card" id="hm-week"></div>
+<div class="card">
         <h3 style="margin-bottom:8px">Equity curve</h3>
         <div id="equity"></div>
       </div>
@@ -424,6 +426,9 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
     <!-- ANALYTICS -->
     <section id="sec-analytics" class="stack" hidden>
       <div class="card" id="an-cum"></div>
+      <div class="card" id="hm-month"></div>
+<div class="card" id="an-streak" hidden></div>
+      <div class="card" id="an-week" hidden></div>
       <div class="card" id="an-meters"></div>
       <div class="card" id="an-pts" hidden></div>
       <div class="card" id="an-kill"></div>
@@ -434,6 +439,7 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
 
     <!-- VAULT -->
     <section id="sec-vault" class="stack" hidden>
+      <div class="card" id="vault-best" hidden></div>
       <div class="card" id="vault-head"></div>
       <div id="vault-grid"></div>
       <input id="vt-file" type="file" accept="image/*" multiple hidden>
@@ -443,10 +449,13 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
     <section id="sec-calc" class="stack" hidden>
       <div class="card"><div class="cpills" id="calc-pills"></div><div id="calc-form"></div></div>
       <div class="card" id="calc-out"></div>
+      <div class="card" id="hm-limit"><h3>Loss limits</h3><div class="f"><label class="lbl" for="lim-day">Daily loss limit</label><input id="lim-day" type="number" inputmode="decimal" min="0"></div><div class="f"><label class="lbl" for="lim-week">Weekly loss limit</label><input id="lim-week" type="number" inputmode="decimal" min="0"></div><button type="button" class="btn primary" id="lim-save">Save limits</button><p class="hint" id="lim-state"></p></div>
+
     </section>
 
     <!-- TRADES -->
     <section id="sec-trades" class="stack" hidden>
+      <div class="card"><label class="lbl" for="mt5-file">Import MT5 report (HTML)</label><input id="mt5-file" type="file" accept=".html,.htm"><p class="hint" style="margin:8px 0 0">Goes into the account you have selected. Times are broker server time.</p></div>
       <div class="card" id="trade-list"></div>
     </section>
 
@@ -463,7 +472,8 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
         <p class="hint" style="margin:0 0 12px" id="nyopen"></p>
         <div id="bias-tool"></div>
       </div>
-      <div class="card" id="bias-stats"></div>
+      <div class="card" id="hm-check"><h3>Pre-market check-in</h3><p class="hint">Ritual at 5:00 pm, then this list. Market opens 5:30 pm Kenya time.</p><div class="f"><label class="lbl" for="ci-sleep">Sleep, 1 to 10</label><input id="ci-sleep" type="number" inputmode="decimal" min="0"></div><div class="f"><label class="lbl" for="ci-mood">Mood</label><select id="ci-mood"><option value="">Choose</option><option>Calm</option><option>Tired</option><option>Anxious</option><option>Revengeful</option></select></div><div class="f"><label class="lbl" for="ci-plan">Plan for today</label><input id="ci-plan" type="text" inputmode="decimal" min="0"></div><div style="display:flex;flex-direction:column;gap:10px;margin:12px 0"><b>Ritual, then before the open</b><label><input type="checkbox" class="ci-box ci-pre" value="Ritual done (5:00 pm)"> Ritual done (5:00 pm)</label><label><input type="checkbox" class="ci-box ci-pre" value="Checked overnight moves: Asia and London"> Checked overnight moves: Asia and London</label><label><input type="checkbox" class="ci-box ci-pre" value="Noted gap vs prior cash close"> Noted gap vs prior cash close</label><label><input type="checkbox" class="ci-box ci-pre" value="Compared pre-market volume with average"> Compared pre-market volume with average</label><label><input type="checkbox" class="ci-box ci-pre" value="Checked economic calendar"> Checked economic calendar</label><label><input type="checkbox" class="ci-box ci-pre" value="Scanned AAPL, NVDA, MSFT, META, AMZN"> Scanned AAPL, NVDA, MSFT, META, AMZN</label><label><input type="checkbox" class="ci-box ci-pre" value="Marked prior day high and low"> Marked prior day high and low</label><label><input type="checkbox" class="ci-box ci-pre" value="Marked overnight liquidity zones"> Marked overnight liquidity zones</label><label><input type="checkbox" class="ci-box ci-pre" value="Marked trend and zones, bias written"> Marked trend and zones, bias written</label><label><input type="checkbox" class="ci-box ci-pre" value="Set daily max loss and position size"> Set daily max loss and position size</label><label><input type="checkbox" class="ci-box ci-pre" value="Calm, not chasing yesterday"> Calm, not chasing yesterday</label><b>After the open, 5:30 to 6:30 pm</b><label><input type="checkbox" class="ci-box" value="Waited 15 to 30 min for the range"> Waited 15 to 30 min for the range</label><label><input type="checkbox" class="ci-box" value="Not chasing the first spike"> Not chasing the first spike</label><label><input type="checkbox" class="ci-box" value="Taking only my setup"> Taking only my setup</label></div><style>#hm-check label:has(.ci-box){display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0}input.ci-box{width:14px!important;height:14px!important;min-height:0!important;margin:0;padding:0;flex:none}</style><details style="margin:0 0 12px"><summary>How to read the bias</summary><p class="hint">Gap: price now against the prior cash close. A gap up that holds above prior day high leans bullish; one that falls back into yesterday’s range leans to a gap fill. Reverse for gap down.<br><br>Volume: pre-market volume above its usual level gives a move more weight; thin volume is easier to reverse.<br><br>Mega caps: NVDA, AAPL, MSFT, AMZN and META moving the same way supports that bias. Mixed means wait.</p></details><button type="button" class="btn primary" id="ci-save">Save check-in</button><p class="hint" id="ci-state"></p></div>
+<div class="card" id="bias-stats"></div>
       <div class="card" id="bias-list"></div>
     </section>
 
@@ -1029,6 +1039,7 @@ function balanceInfo(){
 
 /* ---------- rendering ---------- */
 function render(){
+  if(S.loaded)renderHome();
   if(S.acct!=="main"&&S.loaded&&!S.docs[S.acct])S.acct="main";
   renderStatus();renderTabs();renderMonthBar();renderImport();renderMt5();
   if(S.tab==="calendar"){renderSummary();renderCalendar();renderEquity();renderDay()}
@@ -1607,9 +1618,11 @@ function holdOf(t){var a=tmin(t.time),b=tmin(t.xtime);if(a==null||b==null)return
 function holdFmt(m){if(m==null)return "\u2014";var h=Math.floor(m/60),r=m%60;return h?h+"h "+(r<10?"0":"")+r+"m":r+"m"}
 function holdRefresh(){var el=$("#t-hold");if(el)el.textContent=holdFmt(holdOf({time:$("#t-time").value,xtime:$("#t-xtime").value}))}
 function renderVault(){
+  renderBest();
   var v=vaultTrades(),head=$("#vault-head"),grid=$("#vault-grid");
   var others=listOf("trade").filter(function(t){return !inVault(t)}).sort(desc).slice(0,60);
   head.innerHTML='<div class="dayhead"><h3 class="hdb">Edge vault</h3><span class="lbl">'+v.length+' in vault</span></div>'+
+    '<p class="hint">Add the before chart first and the after chart last.</p>'+
     '<div class="f" style="margin-top:6px"><select id="vault-add" aria-label="Add a trade to the vault"><option value="">Add a trade…</option>'+
     others.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(dateLabel(t.date))+' · '+(t.dir==="buy"?"Long":"Short")+' · '+money(pnlOf(t),true)+'</option>'}).join("")+'</select></div>'+
     '';
@@ -1620,14 +1633,15 @@ function renderVault(){
     $$("#vault-grid img[data-p]").forEach(function(im){var u=PH.urls[im.dataset.p];if(u&&!im.src)im.src=u});
   });
 }
-function showGallery(urls){
+function showGallery(urls,ba){
+  function tag(i){return ba&&urls.length>1?(i===0?"Before · ":i===urls.length-1?"After · ":""):""}
   var d=document.createElement("div");d.className="lbx";
   urls.forEach(function(u){var im=document.createElement("img");im.src=u;im.alt="Trade photo";d.appendChild(im)});
   var cl=document.createElement("button");cl.type="button";cl.className="lbx-cl";cl.textContent="×";cl.setAttribute("aria-label","Close");
-  var ct=document.createElement("div");ct.className="lbx-ct";ct.textContent=urls.length>1?"1 of "+urls.length+" · swipe":"";
+  var ct=document.createElement("div");ct.className="lbx-ct";ct.textContent=urls.length>1?tag(0)+"1 of "+urls.length+" · swipe":"";
   function close(){d.remove();cl.remove();ct.remove()}
   cl.addEventListener("click",close);
-  d.addEventListener("scroll",function(){if(urls.length>1)ct.textContent=(Math.round(d.scrollLeft/d.clientWidth)+1)+" of "+urls.length+" · swipe"});
+  d.addEventListener("scroll",function(){if(urls.length>1){var i=Math.round(d.scrollLeft/d.clientWidth);ct.textContent=tag(i)+(i+1)+" of "+urls.length+" · swipe"}});
   document.body.appendChild(d);document.body.appendChild(cl);document.body.appendChild(ct);
 }
 document.addEventListener("click",async function(e){
@@ -1637,7 +1651,7 @@ document.addEventListener("click",async function(e){
     if(!ph.length){toast("No photos yet. Tap + Photos.");return}
     await signedUrls(ph);
     var urls=ph.map(function(p){return PH.urls[p]}).filter(Boolean);
-    if(urls.length)showGallery(urls);else toast("Could not load the photos.");
+    if(urls.length)showGallery(urls,true);else toast("Could not load the photos.");
   }else if(t.dataset.vph){
     if(!photosOn()){toast("Sign in to attach photos.");return}
     VT_TARGET=t.dataset.vph;$("#vt-file").click();
@@ -1672,6 +1686,88 @@ document.addEventListener("change",async function(e){
     if(added){nd2.photos=ph;if(await saveDoc(id,nd2,added+" photo"+(added===1?"":"s")+" added"))render()}
   }
 });
+
+/* ---- mt5 report import ---- */
+$("#mt5-file").addEventListener("change",async function(e){
+  var el=e.target,f=el.files&&el.files[0];if(!f)return;
+  try{
+    var b=new Uint8Array(await f.arrayBuffer());
+    var html=new TextDecoder(b[0]===255&&b[1]===254?"utf-16le":"utf-8").decode(b);
+    var rows=new DOMParser().parseFromString(html,"text/html").querySelectorAll("tr"),added=0,found=0,have=listOf("trade");
+    var num=function(x){return Number(String(x).replace(/[\s\u00a0]/g,""))};
+    var re=/^(\d{4})\.(\d\d)\.(\d\d) (\d\d:\d\d)/;
+    for(var i=0;i<rows.length;i++){
+      var c=Array.prototype.filter.call(rows[i].children,function(x){return !x.classList.contains("hidden")}).map(function(x){return x.textContent.trim()});
+      if(c.length<13)continue;
+      var o=c[0].match(re),x=c[8].match(re),dir=c[3].toLowerCase();
+      if(!o||!x||(dir!=="buy"&&dir!=="sell"))continue;
+      found++;
+      var id="t_mt5p_"+c[1],date=o[1]+"-"+o[2]+"-"+o[3],entry=num(c[5]),exit=num(c[9]);
+      if(S.docs[id]||have.some(function(t){return t.date===date&&t.time===o[4]&&Number(t.entry)===entry}))continue;
+      var doc={kind:"trade",date:date,time:o[4],xtime:x[4],dir:dir,type:"",entry:entry,stop:num(c[6])||null,exit:exit,lots:num(c[4]),
+        pnl:round2(num(c[10])+num(c[11])+num(c[12])),points:round2(dir==="buy"?exit-entry:entry-exit),risk:null,check:{},notes:"Imported from MT5: "+c[2],photos:[],acct:S.acct,unjournaled:true,createdAt:Date.now()+i};
+      if(!(await saveDoc(id,doc)))throw new Error("Save failed");
+      added++;
+    }
+    toast(found?added+" added, "+(found-added)+" already in the journal":"No closed positions found in that file");
+    render();
+  }catch(err){toast("Import stopped: "+err.message)}
+  el.value="";
+});
+
+/* ---- home cards ---- */
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function weekTrades(day){var d=day?new Date(day+"T12:00:00"):new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);var a=ymd(d);d.setDate(d.getDate()+6);var b=ymd(d);return listOf("trade").filter(function(t){return t.date>=a&&t.date<=b}).sort(asc)}
+function kpis(list){
+  var st=stats(list),sc=scored(list),jl=list.filter(function(t){return !t.unjournaled}),cur=0;
+  list.forEach(function(t){var p=pnlOf(t);if(p)cur=p>0?(cur>0?cur+1:1):(cur<0?cur-1:-1)});
+  var ok=jl.filter(function(t){return allChecked(t)&&t.followup!=="early"&&t.followup!=="stop"}).length;
+  return statHtml("Kill rate",sc.length?pct(sc.filter(isKill).length/sc.length):"\u2014","rd")+statHtml("Focus score",sc.length?(function(a){return '<span style="color:'+bandOf(FBAND,a)[3]+'">'+a.toFixed(1)+"</span>"})(sum(sc,function(t){return Number(t.foc)})/sc.length):"\u2014")+
+    statHtml("Win rate",st.wr==null?"\u2014":pct(st.wr),"blu")+statHtml("Discipline",jl.length?pct(ok/jl.length):"\u2014",discCls(ok,jl.length))+
+    statHtml("Streak",cur?Math.abs(cur)+(cur>0?" W":" L"):"\u2014",cur?signCls(cur):"")+statHtml("Trades",list.length);
+}
+function lossHits(day){
+  var c=cfg(),out=[],net=function(l){return sum(l,pnlOf)};
+  if(c.dayLoss>0&&net(listOf("trade").filter(function(t){return t.date===day}))<=-c.dayLoss)out.push("Daily loss limit reached. Stop for today.");
+  if(c.weekLoss>0&&net(weekTrades(day))<=-c.weekLoss)out.push("Weekly loss limit reached. Stop for this week.");
+  return out;
+}
+function saveCfg(patch){return saveDoc(settingsKey(),Object.assign({kind:"settings"},S.docs[settingsKey()]||{},patch),"Saved").then(function(ok){if(ok)render()})}
+function renderHome(){
+  $("#hm-week").innerHTML='<h3 style="margin-bottom:8px">This week</h3><div class="stats">'+statHtml("Week net P&L",money(sum(weekTrades(),pnlOf),true),signCls(sum(weekTrades(),pnlOf)))+kpis(weekTrades())+'</div>';
+  var c=cfg(),today=ymd(new Date()),ci=(c.checkins||{})[today]||{};
+  if(!$("#hm-check").contains(document.activeElement)){
+    $("#ci-sleep").value=ci.sleep||"";$("#ci-mood").value=ci.mood||"";$("#ci-plan").value=ci.plan||"";$$(".ci-box").forEach(function(x){x.checked=(ci.list||[]).indexOf(x.value)>=0});
+  }
+  var pre=$$(".ci-pre"),total=pre.length,done=pre.filter(function(x){return (ci.list||[]).indexOf(x.value)>=0}).length;
+  $("#ci-state").textContent=ci.list?"Ready: "+done+" of "+total+(done===total?". Good to trade.":". Finish the list before you trade."):"Not checked in today.";
+  if(!$("#hm-limit").contains(document.activeElement)){$("#lim-day").value=c.dayLoss||"";$("#lim-week").value=c.weekLoss||""}
+  var of=function(v){return v>0&&c.start>0?" ("+(v/c.start*100).toFixed(1)+"% of account)":""};
+  var used=function(l){return money(Math.max(0,-sum(l,pnlOf)))};
+  var hits=lossHits(today);
+  $("#lim-state").textContent=(c.dayLoss>0?"Today: "+used(listOf("trade").filter(function(t){return t.date===today}))+" lost of "+money(c.dayLoss)+of(c.dayLoss)+". ":"")+
+    (c.weekLoss>0?"Week: "+used(weekTrades())+" lost of "+money(c.weekLoss)+of(c.weekLoss)+". ":"")+hits.join(" ");
+  $("#lim-state").className=hits.length?"err":"hint";
+  var m=monthTrades().sort(asc),st=stats(m);
+  $("#hm-month").innerHTML='<h3 style="margin-bottom:8px">'+MONTHS[S.m]+' report card</h3>'+(m.length?'<div class="stats">'+statHtml("Net",money(st.net,true),signCls(st.net))+kpis(m)+'</div>':'<p class="hint">No trades this month.</p>');
+}
+$("#ci-save").addEventListener("click",function(){
+  var all=Object.assign({},cfg().checkins||{});all[ymd(new Date())]={sleep:$("#ci-sleep").value,mood:$("#ci-mood").value,plan:$("#ci-plan").value.trim(),list:$$(".ci-box").filter(function(x){return x.checked}).map(function(x){return x.value})};
+  document.activeElement.blur();saveCfg({checkins:all});
+});
+$("#lim-save").addEventListener("click",function(){document.activeElement.blur();saveCfg({dayLoss:Math.abs(Number($("#lim-day").value))||0,weekLoss:Math.abs(Number($("#lim-week").value))||0})});
+function renderBest(){
+  var all=listOf("trade"),el=$("#vault-best"),wins=all.filter(function(t){return pnlOf(t)>0}).sort(function(a,b){return pnlOf(b)-pnlOf(a)});
+  el.hidden=!wins.length;if(!wins.length)return;
+  var best=function(label,key,names){
+    var g={};all.forEach(function(t){var k=t[key];if(k&&names[k])g[k]=(g[k]||0)+pnlOf(t)});
+    var top=Object.keys(g).sort(function(a,b){return g[b]-g[a]})[0];
+    return statHtml(label,top&&g[top]>0?names[top]+" "+money(g[top],true):"\u2014");
+  };
+  var t=wins[0];
+  el.innerHTML='<h3 style="margin-bottom:8px">Best trade</h3><p style="margin:0 0 10px">'+esc(dateLabel(t.date))+', '+(t.dir==="buy"?"long":"short")+', <b class="pos">'+money(pnlOf(t),true)+'</b></p><div class="stats">'+
+    best("Best grade","grade",{"A+":"A+",B:"B",C:"C"})+best("Best kill zone","kz",{m:"Main",s:"Secondary",o:"Outside"})+best("Best entry","type",{aggressive:"Aggressive",conservative:"Conservative",boc:"BOC"})+'</div>';
+}
 
 /* ---- calculators ---- */
 var RISK_RULE=1;
@@ -1807,8 +1903,36 @@ function groupRows(list,keyFn,order,names){
     return '<div class="gt"><span>'+esc(names[k]||k)+'</span><span class="num">'+st.n+'</span><span class="num">'+(st.wr==null?"—":Math.round(st.wr*100)+"%")+'</span><span class="num '+(ar==null?"":signCls(ar))+'">'+(ar==null?"—":(ar>0?"+":"")+ar.toFixed(2)+"R")+'</span></div>';
   }).join("");
 }
+function discCls(ok,n){if(!n)return "";var p=Math.round(ok/n*100);return p>90?"blu":p>=70?"grn":"rd"}
+function renderStreaks(){
+  var el=$("#an-streak"),all=listOf("trade").sort(asc);el.hidden=!all.length;
+  if(!all.length)return;
+  var cur=0,bw=0,bl=0;
+  all.forEach(function(t){var p=pnlOf(t);if(!p)return;cur=p>0?(cur>0?cur+1:1):(cur<0?cur-1:-1);bw=Math.max(bw,cur);bl=Math.max(bl,-cur)});
+  var jl=all.filter(function(t){return !t.unjournaled}),ok=0,run=0,best=0;
+  jl.forEach(function(t){if(allChecked(t)&&t.followup!=="early"&&t.followup!=="stop"){ok++;run++;best=Math.max(best,run)}else run=0});
+  var agg=dayAgg(all),over=Object.keys(agg).filter(function(d){return agg[d].n>1}).length;
+  el.innerHTML='<h3 style="margin-bottom:8px">Streaks</h3><div class="stats">'+
+    statHtml("Current",cur?Math.abs(cur)+(cur>0?" W":" L"):"\u2014",cur?signCls(cur):"")+statHtml("Best win run",bw,bw?"pos":"")+statHtml("Worst loss run",bl,bl?"neg":"")+statHtml("Net",money(sum(all,pnlOf),true),signCls(sum(all,pnlOf)))+'</div>'+
+    '<h3 style="margin:16px 0 8px">Discipline</h3><div class="stats">'+
+    statHtml("Score",jl.length?Math.round(ok/jl.length*100)+"%":"\u2014",discCls(ok,jl.length))+statHtml("Clean streak",run)+statHtml("Best clean",best)+statHtml("Days over 1 trade",over)+'</div>'+
+    '';
+}
+
+function renderWeek(){
+  var el=$("#an-week"),d=new Date();d.setDate(d.getDate()-6);
+  var from=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  var w=listOf("trade").filter(function(t){return t.date>=from});el.hidden=!w.length;
+  if(!w.length)return;
+  var st=stats(w),jl=w.filter(function(t){return !t.unjournaled});
+  var names={trend:"Trend found",bos:"BOS",zone:"Zone tapped",entry:"Entry taken",valid:"Zone valid"},top="",n=0;
+  CHECKS.forEach(function(k){var m=jl.filter(function(t){return !(t.check||{})[k]}).length;if(m>n){n=m;top=names[k]||k}});
+  el.innerHTML='<h3 style="margin-bottom:8px">Last 7 days</h3><div class="stats">'+statHtml("Trades",st.n)+statHtml("Net",money(st.net,true),signCls(st.net))+statHtml("Win rate",st.wr==null?"\u2014":Math.round(st.wr*100)+"%","blu")+'</div>'+
+    '<p class="hint" style="margin:10px 0 0">'+(n?"Focus next: "+top+" was missed on "+n+" trade(s).":"No missed entry rules in journaled trades.")+'</p>';
+}
+
 function renderAnalytics(){
-  renderKill();renderReport();
+  renderKill();renderReport();renderStreaks();renderWeek();
   var all=listOf("trade").sort(asc),agg=dayAgg(all),days=Object.keys(agg).sort();
   var cum=$("#an-cum"),met=$("#an-meters"),eq=$("#an-eq"),grp=$("#an-groups");
   if(!all.length){
@@ -2018,6 +2142,13 @@ $("#trade-form").addEventListener("submit",async function(e){
   if(pv==null){err.textContent="Enter the P&L, or fill in entry, exit and size so it is calculated.";err.hidden=false;return}
   if(SL.foc&&Number($("#t-foc").value)<9&&!FLAWS.length){err.textContent="Pick at least one flaw for a focus score under 9.";err.hidden=false;return}
   var ws=softWarnings(date,getRadio("t-dir"),!(S.editing&&S.editing.id));
+  if(!(S.editing&&S.editing.id)){
+    var miss=CHECKS.filter(function(k){return !$("#c-"+k).checked}).length;
+    ws=ws.concat(lossHits(date));
+    if(miss)ws.push("Pre-trade gate: "+miss+" entry rule(s) not ticked.");
+    var last=listOf("trade").sort(asc).filter(function(t){return t.date===date}).slice(-2);
+    if(last.length===2&&last.every(function(t){return pnlOf(t)<0}))ws.push("Tilt alert: 2 losses in a row today. Step away before trading again.");
+  }
   if(ws.length){var key=ws.join("|");if(S.ackKey!==key){S.ackKey=key;err.textContent=ws.join(" ")+" Tap Save again to log it anyway.";err.hidden=false;return}}
   var c=calc(),old=S.editing&&S.editing.id?S.docs[S.editing.id]:null;
   var pnl=(c&&!pnlDirty)?c.exact:round2(pv);
