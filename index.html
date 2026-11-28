@@ -239,6 +239,30 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
 .sl{display:flex;justify-content:space-between;align-items:baseline}
 .sl2{display:flex;justify-content:space-between;font:500 10.5px var(--font-mono);color:var(--muted);letter-spacing:.04em}
 .killtag{align-self:flex-start;font:500 10px var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--win);background:var(--win-bg);padding:3px 7px;border-radius:4px}
+.saeb{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+.sae input[type=range]{--sc:#6b7480;--p:50%;-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:4px 0;background:transparent;padding:0;border:0}
+.sae input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,var(--sc) var(--p),#2a2f36 var(--p))}
+.sae input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--sc);border:0;margin-top:-5px}
+.sae input[type=range]::-moz-range-track{height:2px;background:#2a2f36}
+.sae input[type=range]::-moz-range-progress{height:2px;background:var(--sc)}
+.sae input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--sc);border:0}
+.band{margin-top:8px;font-size:13px;padding:9px 11px;border-radius:10px}
+.flawbox{border-color:#c9a227}
+.flaws{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.flaws button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;background:var(--bg);color:inherit;cursor:pointer}
+.flaws button.on{border-color:#c9a227;background:#2a2410;color:#f0d060}
+.rv-t{margin-top:8px;font-size:14px;line-height:1.55;color:#9aa8b3}
+.rv-k{font:500 11px var(--font-mono);letter-spacing:.07em;text-transform:uppercase}
+.ic{border:0;background:#0C0C0D;padding:12px;margin-top:10px;border-radius:0}
+.ic-d{border:0}
+.ich-t{color:#5B8CFF}
+.ich{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 11px var(--font-mono);letter-spacing:.1em;margin-bottom:8px}
+.chip{font:500 10px var(--font-mono);padding:2px 0;border:0;white-space:nowrap}
+.icbig{font:600 26px var(--font-mono);margin-bottom:2px}
+.icb{display:flex;gap:2px;margin:8px 0 4px}.icb i{flex:1;height:6px;display:block}
+.icr{display:flex;justify-content:space-between;gap:10px;font:12px var(--font-mono);padding:4px 0;border-top:1px solid var(--line)}
+.icr span:first-child{color:var(--muted)}
+.ict{font-size:13px;line-height:1.55;margin-top:8px}
 .krow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .kc{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
 .kc svg{width:66px;height:66px;flex:none}
@@ -593,15 +617,18 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
         <select id="t-fu"><option value="">Not graded yet</option><option value="plan">Followed the plan</option><option value="early">Exited early</option><option value="stop">Moved the stop</option></select>
         <span class="hint" id="t-left"></span>
       </div>
-      <fieldset>
-        <legend class="lbl">State at entry</legend>
-        <div class="f"><div class="sl"><label class="lbl" for="t-emo">Emotion</label><output id="t-emo-v" class="vn">—</output></div>
-          <input id="t-emo" type="range" min="0" max="10" step="1" value="5">
-          <div class="sl2"><span>0 fear or tilt</span><span>10 calm</span></div></div>
-        <div class="f" style="margin-top:10px"><div class="sl"><label class="lbl" for="t-foc">Focus</label><output id="t-foc-v" class="vn">—</output></div>
+      <fieldset class="sae">
+        <legend class="lbl sae-t">State at entry</legend>
+        <div class="saeb"><div class="sl"><label class="lbl" style="color:#8b7cff" for="t-foc">Focus</label><output id="t-foc-v" class="vn">—</output></div>
           <input id="t-foc" type="range" min="0" max="10" step="1" value="5">
-          <div class="sl2"><span>0 scattered</span><span>10 locked in</span></div>
-          <span class="killtag" id="t-kill" hidden>Counts as a kill if it wins</span></div>
+          <div class="sl2"><span>0 impulsive</span><span>10 clean</span></div>
+          <div class="band" id="t-foc-b" hidden></div></div>
+        <div class="saeb"><div class="sl"><label class="lbl" style="color:#4fc3f7" for="t-emo">Emotion</label><output id="t-emo-v" class="vn">—</output></div>
+          <input id="t-emo" type="range" min="0" max="10" step="1" value="5">
+          <div class="sl2"><span>0 fear or tilt</span><span>10 calm</span></div>
+          <div class="band" id="t-emo-b" hidden></div></div>
+        <div class="saeb flawbox" id="t-flaw" hidden><div class="sl"><span class="lbl" style="color:#c9a227">Flaw</span></div><div class="flaws" id="t-flaws"></div></div>
+        <div class="saeb revbox"><div class="sl"><span class="lbl" style="color:#a99bd6">Review narrative</span><span class="rv-k" id="t-kill" hidden></span></div><div class="rv-t" id="t-rev">Move the sliders to build the review.</div></div>
         <p class="hint" style="margin:6px 0 0">Untouched sliders save as not set.</p>
       </fieldset>
       <label class="chkline"><input type="checkbox" id="t-vault"> Save to Edge Vault</label>
@@ -1367,12 +1394,37 @@ document.addEventListener("change",function(e){
 
 
 /* ---- emotion + focus sliders ---- */
-var SL={emo:false,foc:false};
-function slRefresh(){
-  $("#t-emo-v").textContent=SL.emo?$("#t-emo").value:"—";
-  $("#t-foc-v").textContent=SL.foc?$("#t-foc").value:"—";
-  $("#t-kill").hidden=!(SL.foc&&Number($("#t-foc").value)>=7);
+var SL={emo:false,foc:false},FLAWS=[],FLAW_TAGS=["Hesitated","Forced entry","Moved stop","Exited early","Revenge","FOMO"];
+var GRN=["#0f2a1f","#3ddc97"],AMB=["#2a2410","#c9a227"],RED=["#2a1215","#ff5470"];
+var FBAND=[[9,"9-10","rules followed, patient, clean setup, no emotional interference",GRN],[7,"7-8","mostly clean, one small flaw",GRN],[5,"5-6","average, some hesitation or forcing",AMB],[3,"3-4","weak discipline, emotional influence present",RED],[0,"0-2","impulsive, revenge, poor execution",RED]];
+var EBAND=[[9,"9-10","calm, clear head",GRN],[7,"7-8","steady, slight tension",GRN],[5,"5-6","uneasy, some pressure",AMB],[3,"3-4","anxious, rushing to be in or out",RED],[0,"0-2","fear, tilt or revenge",RED]];
+function bandOf(a,n){for(var i=0;i<a.length;i++){if(n>=a[i][0])return a[i]}return a[a.length-1]}
+function slOne(k,bands,col){
+  var inp=$("#t-"+k),out=$("#t-"+k+"-v"),pill=$("#t-"+k+"-b"),n=Number(inp.value),on=SL[k],bd=bandOf(bands,n);
+  inp.style.setProperty("--sc",on?col:"#6b7480");inp.style.setProperty("--p",(n*10)+"%");
+  out.textContent=on?n:"—";out.style.color=on?bd[3][1]:"";
+  pill.hidden=!on;
+  if(on){pill.textContent=bd[1]+": "+bd[2];pill.style.background=bd[3][0];pill.style.color=bd[3][1]}
+  return on?bd:null;
 }
+function flawRefresh(){
+  var box=$("#t-flaw"),wrap=$("#t-flaws");
+  if(!wrap.firstChild){FLAW_TAGS.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;
+    b.addEventListener("click",function(){var i=FLAWS.indexOf(t);if(i>=0)FLAWS.splice(i,1);else FLAWS.push(t);flawRefresh()});wrap.appendChild(b)})}
+  Array.prototype.forEach.call(wrap.children,function(b){b.classList.toggle("on",FLAWS.indexOf(b.textContent)>=0)});
+  var need=SL.foc&&Number($("#t-foc").value)<9;box.hidden=!need;
+  revRefresh();
+}
+function revRefresh(){
+  var fb=SL.foc?bandOf(FBAND,Number($("#t-foc").value)):null,eb=SL.emo?bandOf(EBAND,Number($("#t-emo").value)):null,p=[];
+  if(fb)p.push("Focus "+$("#t-foc").value+"/10, "+fb[2]+".");
+  if(eb)p.push("Emotion "+$("#t-emo").value+"/10, "+eb[2]+".");
+  if(FLAWS.length&&SL.foc&&Number($("#t-foc").value)<9)p.push("Flaws: "+FLAWS.join(", ").toLowerCase()+".");
+  $("#t-rev").textContent=p.length?p.join(" "):"Move the sliders to build the review.";
+  var k=$("#t-kill");
+  if(SL.foc){var kill=Number($("#t-foc").value)>=7;k.hidden=false;k.textContent=kill?"Kill":"No kill";k.style.color=kill?"#3ddc97":"#ff5470"}else k.hidden=true;
+}
+function slRefresh(){slOne("foc",FBAND,"#b8c4d6");slOne("emo",EBAND,"#ff7ab8");flawRefresh()}
 ["emo","foc"].forEach(function(k){$("#t-"+k).addEventListener("input",function(){SL[k]=true;slRefresh()})});
 
 /* ---- kill rate, focus, report ---- */
@@ -1475,13 +1527,44 @@ function repHtml(tag,txt){
   return h.replace(new RegExp("[−+]?(?:"+ce+")?\\d[\\d,]*(?:\\.\\d+)?%?","g"),function(m){
     return w(m.charAt(0)==="−"?"dn":k,m)});
 }
+function repCards(all){
+  var GR="#3ddc97",RD="#ff5470",AM="#ffb74d",BL="#4fc3f7",VI="#b388ff",PK="#ff4fa3";
+  var L=reportLines(all),by={SCAN:[],EDGE:[],LEAK:[],ACTION:[]};L.forEach(function(r){by[r[0]].push(r[1])});
+  function card(col,code,chip,cc,body,cls){return '<div class="ic '+(cls||"")+'"><div class="ich"><span class="ich-t">'+code+'</span><span class="chip" style="color:'+cc+'">'+chip+'</span></div>'+body+'</div>'}
+  function row(k,v){return '<div class="icr"><span>'+k+'</span><span>'+v+'</span></div>'}
+  function bar(on,col){var h='';for(var i=0;i<20;i++)h+='<i style="background:'+(i<on?col:"#17222b")+'"></i>';return '<div class="icb">'+h+'</div>'}
+  function txt(x){return '<div class="ict">'+x+'</div>'}
+  if(all.length<5)return card(BL,"SCAN","LOW DATA",AM,txt(esc(by.SCAN[0]||"")));
+  var st=stats(all),sc=scored(all),jl=all.filter(function(t){return !t.unjournaled}),brk=jl.filter(function(t){return !allChecked(t)}),clean=jl.filter(allChecked);
+  var pf=st.pf==null?"n/a":(st.pf===Infinity?"inf":st.pf.toFixed(2)),pay=(st.avgW&&st.avgL)?st.avgW/st.avgL:null,up=st.net>=0;
+  var v1=st.pf!=null&&st.pf<1?"Losses outweigh wins (profit factor "+pf+"). Fix the leaks below before sizing up.":
+    (st.wr!=null&&st.wr<0.5&&pay?"You win "+pct(st.wr)+" of the time, but wins pay "+pay.toFixed(1)+" times your losses. Payoff carries you, not accuracy.":"Win rate "+pct(st.wr)+" with profit factor "+pf+". The numbers support you.");
+  var h=card(BL,"SCAN",up?"NET POSITIVE":"NET NEGATIVE",up?GR:RD,
+    '<div class="icbig '+(up?"up":"dn")+'">'+money(st.net,true)+'</div>'+bar(Math.round((st.wr||0)*20),up?GR:RD)+'<div class="icr" style="border:0"><span>WIN RATE '+pct(st.wr)+'</span><span></span></div>'+
+    row("PROFIT FACTOR",'<b class="'+(st.pf==null||st.pf>=1?"up":"dn")+'">'+pf+'</b>')+row("AVG WIN / AVG LOSS",'<b class="up">'+(st.avgW==null?"n/a":money(st.avgW))+'</b> / <b class="dn">'+(st.avgL==null?"n/a":money(st.avgL))+'</b>')+txt(v1));
+  var share=jl.length?brk.length/jl.length:0;
+  h+=card(AM,"DISCIPLINE",brk.length?"BREACH":"CLEAN",brk.length?RD:GR,
+    bar(Math.round(share*20),RD)+'<div class="icr" style="border:0"><span>'+brk.length+' OF '+jl.length+' ENTRIES BROKE A RULE ('+Math.round(share*100)+'%)</span><span></span></div>'+
+    txt(!jl.length?"No journaled trades yet.":share>=0.5?"Most entries skip at least one of the 5 rules. This is the main thing to fix.":brk.length?"Some entries skip a rule. Tighten up before the next session.":"Every journaled entry followed all 5 rules."));
+  var af=sc.length?sum(sc,function(t){return Number(t.foc)})/sc.length:null,hiL=sc.filter(function(t){return Number(t.foc)>=7}),loL=sc.filter(function(t){return Number(t.foc)<7});
+  var v3=sc.length<5?"Too few scored trades to see a pattern. Score every trade.":(hiL.length>=3&&loL.length>=3?"Focus 7+ wins "+pct(wrOf(hiL))+". Focus below 7 wins "+pct(wrOf(loL))+".":"Keep scoring until each focus group has 3 trades.");
+  h+=card(VI,"STATE",sc.length<5?"LOW DATA":"TRACKING",sc.length<5?AM:GR,
+    row("FOCUS AVG",af==null?"n/a":'<b style="color:'+VI+'">'+af.toFixed(1)+' / 10</b>')+row("SCORED TRADES",sc.length+" of "+all.length)+txt(v3));
+  var kills=sc.filter(isKill).length,meas=by.EDGE.some(function(x){return x.indexOf("No segment holds")!==0});
+  h+=card(GR,"EDGE",meas?"MEASURABLE":"NOT MEASURABLE",meas?GR:AM,
+    row("KILL RATE",sc.length?'<b class="'+(kills/sc.length>=0.5?"up":"dn")+'">'+pct(kills/sc.length)+' ('+kills+')</b>':"n/a")+by.EDGE.map(function(x){return txt(repHtml("EDGE",x))}).join(""));
+  var noLeak=by.LEAK[0]==="No material leak detected.";
+  h+=card(RD,"LEAK",noLeak?"CLEAR":"LEAKING",noLeak?GR:RD,
+    by.LEAK.map(function(x){return txt(repHtml("LEAK",x))}).join("")+(clean.length?row("CLEAN ENTRIES",'<b class="'+(sum(clean,pnlOf)>=0?"up":"dn")+'">'+money(sum(clean,pnlOf),true)+' over '+clean.length+'</b>'):""));
+  h+=card(PK,"DIRECTIVE","NEXT SESSION",PK,txt(repHtml("ACTION",by.ACTION[0]||"")),"ic-d");
+  return h;
+}
 function renderReport(){
   var el=$("#an-report");if(!el)return;
   var all=listOf("trade").sort(asc);
   if(!all.length){el.innerHTML="";return}
-  el.innerHTML='<div class="dayhead"><h3>Insights report</h3><span class="lbl">auto</span></div>'+
-    reportLines(all).map(function(r){return '<div class="rl"><span class="tg '+r[0]+'">['+r[0]+']</span><span>'+repHtml(r[0],r[1])+'</span></div>'}).join("")+
-    '<p class="hint" style="margin:8px 0 0">Computed from your trades. Rebuilds every time you log or edit one.</p>';
+  el.innerHTML='<div class="dayhead"><h3>Insights report</h3><span class="lbl">auto</span></div>'+repCards(all)+
+    '<p class="hint" style="margin:10px 0 0">Computed from your trades. Rebuilds every time you log or edit one.</p>';
 }
 
 /* ---- tab menu ---- */
@@ -1895,7 +1978,7 @@ function openTrade(id,date){
   $("#t-pexit").value=t&&t.pexit!=null?t.pexit:"";$("#t-fu").value=(t&&t.followup)||"";
   $("#t-vault").checked=!!(t&&inVault(t));
   SL.emo=!!(t&&t.emo!=null);SL.foc=!!(t&&t.foc!=null);
-  $("#t-emo").value=SL.emo?t.emo:5;$("#t-foc").value=SL.foc?t.foc:5;slRefresh();
+  $("#t-emo").value=SL.emo?t.emo:5;$("#t-foc").value=SL.foc?t.foc:5;FLAWS=(t&&t.flaws)?t.flaws.slice():[];slRefresh();
   gTouch={stop:!!t,kz:!!t};S.ackKey="";
   $("#t-err").hidden=true;$("#t-del").hidden=!t;
   initPhotos(t);
@@ -1933,6 +2016,7 @@ $("#trade-form").addEventListener("submit",async function(e){
   var err=$("#t-err"),date=$("#t-date").value,pv=numOrNull($("#t-pnl").value);
   if(!date){err.textContent="Pick the trade date.";err.hidden=false;return}
   if(pv==null){err.textContent="Enter the P&L, or fill in entry, exit and size so it is calculated.";err.hidden=false;return}
+  if(SL.foc&&Number($("#t-foc").value)<9&&!FLAWS.length){err.textContent="Pick at least one flaw for a focus score under 9.";err.hidden=false;return}
   var ws=softWarnings(date,getRadio("t-dir"),!(S.editing&&S.editing.id));
   if(ws.length){var key=ws.join("|");if(S.ackKey!==key){S.ackKey=key;err.textContent=ws.join(" ")+" Tap Save again to log it anyway.";err.hidden=false;return}}
   var c=calc(),old=S.editing&&S.editing.id?S.docs[S.editing.id]:null;
@@ -1941,7 +2025,7 @@ $("#trade-form").addEventListener("submit",async function(e){
   var doc={kind:"trade",date:date,time:$("#t-time").value||"",xtime:$("#t-xtime").value||"",dir:getRadio("t-dir"),type:$("#t-type").value,
     entry:numOrNull($("#t-entry").value),stop:numOrNull($("#t-stop").value),exit:numOrNull($("#t-exit").value),lots:numOrNull($("#t-lots").value),
     pnl:pnl,points:c?c.pts:null,risk:c&&c.risk!=null?c.risk:null,check:check,
-    notes:$("#t-notes").value.trim(),photos:PH.paths.slice(),acct:S.acct,kz:$("#t-kz").value,pexit:numOrNull($("#t-pexit").value),gchecks:gradeChecks(),gradeAuto:gradeAuto(),gradeOvr:$("#t-gov").value,grade:gradeFinal(),followup:$("#t-fu").value,vault:$("#t-vault").checked,vaultRm:$("#t-vault").checked?false:!!(old&&(old.vaultRm||old.vault)),emo:SL.emo?Number($("#t-emo").value):null,foc:SL.foc?Number($("#t-foc").value):null,biasCall:biasState().fresh?biasState().label:"",createdAt:old&&old.createdAt?old.createdAt:Date.now()};
+    notes:$("#t-notes").value.trim(),photos:PH.paths.slice(),acct:S.acct,kz:$("#t-kz").value,pexit:numOrNull($("#t-pexit").value),gchecks:gradeChecks(),gradeAuto:gradeAuto(),gradeOvr:$("#t-gov").value,grade:gradeFinal(),followup:$("#t-fu").value,vault:$("#t-vault").checked,vaultRm:$("#t-vault").checked?false:!!(old&&(old.vaultRm||old.vault)),emo:SL.emo?Number($("#t-emo").value):null,foc:SL.foc?Number($("#t-foc").value):null,flaws:(SL.foc&&Number($("#t-foc").value)<9)?FLAWS.slice():[],biasCall:biasState().fresh?biasState().label:"",createdAt:old&&old.createdAt?old.createdAt:Date.now()};
   var id=(S.editing&&S.editing.id)||newId("t_");
   if(await saveDoc(id,doc,"Trade saved")){dropFiles(PH.removed);PH.removed=[];PH.added=[];gotoMonthOf(date);closeSheet();render()}
 });
