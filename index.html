@@ -1992,7 +1992,12 @@ function renderBias(){
     var ok=res.filter(function(b){return b.outcome==="correct"}).length;
     return statHtml(tf+" calls",res.length?ok+" of "+res.length+" · "+Math.round(ok/res.length*100)+"%":"—");
   }).join("");
-  $("#bias-stats").innerHTML='<div class="stats">'+parts+statHtml("Logged",list.length)+'</div>';
+  var done=list.filter(function(b){return b.tf==="daily"&&(b.outcome==="correct"||b.outcome==="wrong")});
+  var rate=function(l,label){var ok=l.filter(function(b){return b.outcome==="correct"}).length;return statHtml(label,l.length?Math.round(ok/l.length*100)+"% ("+ok+"/"+l.length+")":"\u2014",l.length?"blu":"")};
+  var dirs=done.map(function(b){return b.bias}).filter(function(d,i,x){return x.indexOf(d)===i});
+  $("#bias-stats").innerHTML='<h3 style="margin-bottom:8px">Bias hit rate</h3><div class="stats">'+rate(done,"Daily, all time")+rate(done.slice(0,20),"Last 20")+
+    dirs.map(function(d){return rate(done.filter(function(b){return b.bias===d}),esc(d)+" calls")}).join("")+parts+statHtml("Logged",list.length)+'</div>'+
+    '<p class="hint" style="margin:10px 0 0">'+Math.min(done.length,50)+' of 50 graded days. Mark each daily bias Correct or Wrong after the close.</p>';
   var el=$("#bias-list");
   if(!list.length){el.innerHTML='<div class="empty">No bias calls yet.<br>Log this week\'s weekly bias first, then the daily one each morning.</div>';return}
   el.innerHTML=list.map(function(b){
