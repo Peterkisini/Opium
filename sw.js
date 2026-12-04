@@ -1,11 +1,11 @@
 /* Opium service worker: works from any folder (GitHub Pages friendly). */
-var CACHE = "opium-shell-v7";
+var CACHE = "opium-shell-v8";
 var SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+      return Promise.all(SHELL.map(function (u) { return c.add(new Request(u, { cache: "reload" })).catch(function () {}); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -24,7 +24,7 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // let Supabase and CDNs go straight to the network
   e.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: "no-cache" }).then(function (res) {
       if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () {
