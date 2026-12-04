@@ -565,10 +565,10 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
       <h2 id="trade-title">Log trade</h2>
       <div class="g2">
         <div class="f"><label class="lbl" for="t-date">Date</label><input id="t-date" type="date" required></div>
-        <div class="f"><label class="lbl" for="t-time">Entry time</label><input id="t-time" type="time"></div>
+        <div class="f"><label class="lbl" for="t-time">Entry time</label><input id="t-time" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste 17:09:48"></div>
       </div>
       <div class="g2">
-        <div class="f"><label class="lbl" for="t-xtime">Exit time</label><input id="t-xtime" type="time"></div>
+        <div class="f"><label class="lbl" for="t-xtime">Exit time</label><input id="t-xtime" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste 17:39:28"></div>
         <div class="f"><span class="lbl">Hold time</span><div class="holdv" id="t-hold">—</div></div>
       </div>
       <div class="g2">
@@ -620,7 +620,7 @@ input[type=range]{min-height:28px;padding:0;border:0;background:transparent;acce
         <p class="hint" style="margin:6px 0 0">6 of 6 is A+, 4 or 5 is B, 3 or fewer is C.</p>
       </fieldset>
       <div class="g2">
-        <div class="f"><label class="lbl" for="t-kz">Kill zone</label><select id="t-kz"><option value="">Not set</option><option value="m">Main window</option><option value="s">Secondary window</option><option value="o">Outside</option></select></div>
+        <div class="f"><label class="lbl" for="t-kz">Kill zone</label><select id="t-kz"><option value="">Not set</option><option value="m">Main window</option><option value="s">Secondary window</option><option value="o">Outside</option></select><span class="hint" id="t-kzhint"></span></div>
         <div class="f"><label class="lbl" for="t-pexit">Planned exit</label><input id="t-pexit" type="number" inputmode="decimal" step="any"></div>
       </div>
       <div class="f"><label class="lbl" for="t-fu">Follow-up grade</label>
@@ -1355,6 +1355,21 @@ function softWarnings(date,dir,isNew){
 
 /* ---- kill zones ---- */
 var KZ_DEFAULT={m:["09:25","10:15"],s:["10:45","11:15"]};
+/* Broker server time (GMT+2 winter / GMT+3 summer, follows US DST) minus 7h = New York time, all year */
+var BROKER_TO_NY_H=7,kzTouched=false;
+function nyOfBroker(ts){var s=tsec(ts);return s==null?null:(((s-BROKER_TO_NY_H*3600)%86400)+86400)%86400}
+function kzOfTime(ts){
+  var n=nyOfBroker(ts);if(n==null)return null;
+  var k=getKz();
+  var inw=function(w){var a=tsec(w[0]),b=tsec(w[1]);return a!=null&&b!=null&&n>=a&&n<=b};
+  return inw(k.m)?"m":inw(k.s)?"s":"o";
+}
+function autoKz(){
+  var v=$("#t-time").value,z=kzOfTime(v),n=nyOfBroker(v),h=$("#t-kzhint"),sel=$("#t-kz");
+  if(z==null){if(h)h.textContent="";return}
+  if(h)h.textContent="Entry is "+pad(Math.floor(n/3600))+":"+pad(Math.floor(n%3600/60))+":"+pad(n%60)+" New York time"+(kzTouched?"":", picked for you");
+  if(!kzTouched&&sel.value!==z){sel.value=z;sel.dispatchEvent(new Event("change",{bubbles:true}))}
+}
 function getKz(){var k=cfg().kz||{};return {m:(k.m&&k.m.length===2)?k.m:KZ_DEFAULT.m,s:(k.s&&k.s.length===2)?k.s:KZ_DEFAULT.s}}
 function nyToEat(hhmm){
   try{
@@ -1613,9 +1628,17 @@ function vCard(t){
     '<div class="vmeta">'+esc(meta.join(" · "))+'</div><div class="vchips">'+chips+'</div>'+
     '<div class="vact"><button type="button" class="pk" data-vph="'+esc(t.id)+'">+ Photos</button><button type="button" data-act="edit" data-id="'+esc(t.id)+'">Edit</button><button type="button" data-vrm="'+esc(t.id)+'">Remove</button></div></div>';
 }
-function tmin(x){if(!x)return null;var p=String(x).split(":"),h=Number(p[0]),m=Number(p[1]);return (isFinite(h)&&isFinite(m))?h*60+m:null}
-function holdOf(t){var a=tmin(t.time),b=tmin(t.xtime);if(a==null||b==null)return null;var d=b-a;if(d<0)d+=1440;return d}
-function holdFmt(m){if(m==null)return "\u2014";var h=Math.floor(m/60),r=m%60;return h?h+"h "+(r<10?"0":"")+r+"m":r+"m"}
+function parseTimeIn(raw){
+  var q=String(raw==null?"":raw).trim();if(!q)return {t:"",d:""};
+  var m=q.match(/^(?:(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})[ T]+)?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/);
+  if(!m)return null;
+  var h=+m[4],mi=+m[5],se=m[6]==null?0:+m[6];
+  if(h>23||mi>59||se>59)return null;
+  return {t:pad(h)+":"+pad(mi)+":"+pad(se),d:m[1]?m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]):""};
+}
+function tsec(x){var r=parseTimeIn(x);if(!r||!r.t)return null;var p=r.t.split(":");return (+p[0])*3600+(+p[1])*60+(+p[2])}
+function holdOf(t){var a=tsec(t.time),b=tsec(t.xtime);if(a==null||b==null)return null;var d=b-a;if(d<0)d+=86400;return d}
+function holdFmt(sec){if(sec==null)return "\u2014";sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;return h?h+"h "+pad(m)+"m":m?m+"m "+pad(r)+"s":r+"s"}
 function holdRefresh(){var el=$("#t-hold");if(el)el.textContent=holdFmt(holdOf({time:$("#t-time").value,xtime:$("#t-xtime").value}))}
 function renderVault(){
   renderBest();
@@ -1695,7 +1718,7 @@ $("#mt5-file").addEventListener("change",async function(e){
     var html=new TextDecoder(b[0]===255&&b[1]===254?"utf-16le":"utf-8").decode(b);
     var rows=new DOMParser().parseFromString(html,"text/html").querySelectorAll("tr"),added=0,found=0,have=listOf("trade");
     var num=function(x){return Number(String(x).replace(/[\s\u00a0]/g,""))};
-    var re=/^(\d{4})\.(\d\d)\.(\d\d) (\d\d:\d\d)/;
+    var re=/^(\d{4})\.(\d\d)\.(\d\d) (\d\d:\d\d(?::\d\d)?)/;
     for(var i=0;i<rows.length;i++){
       var c=Array.prototype.filter.call(rows[i].children,function(x){return !x.classList.contains("hidden")}).map(function(x){return x.textContent.trim()});
       if(c.length<13)continue;
@@ -1703,7 +1726,7 @@ $("#mt5-file").addEventListener("change",async function(e){
       if(!o||!x||(dir!=="buy"&&dir!=="sell"))continue;
       found++;
       var id="t_mt5p_"+c[1],date=o[1]+"-"+o[2]+"-"+o[3],entry=num(c[5]),exit=num(c[9]);
-      if(S.docs[id]||have.some(function(t){return t.date===date&&t.time===o[4]&&Number(t.entry)===entry}))continue;
+      if(S.docs[id]||have.some(function(t){return t.date===date&&String(t.time||"").slice(0,5)===o[4].slice(0,5)&&Number(t.entry)===entry}))continue;
       var doc={kind:"trade",date:date,time:o[4],xtime:x[4],dir:dir,type:"",entry:entry,stop:num(c[6])||null,exit:exit,lots:num(c[4]),
         pnl:round2(num(c[10])+num(c[11])+num(c[12])),points:round2(dir==="buy"?exit-entry:entry-exit),risk:null,check:{},notes:"Imported from MT5: "+c[2],photos:[],acct:S.acct,unjournaled:true,createdAt:Date.now()+i};
       if(!(await saveDoc(id,doc)))throw new Error("Save failed");
@@ -2109,6 +2132,7 @@ function openTrade(id,date){
   SL.emo=!!(t&&t.emo!=null);SL.foc=!!(t&&t.foc!=null);
   $("#t-emo").value=SL.emo?t.emo:5;$("#t-foc").value=SL.foc?t.foc:5;FLAWS=(t&&t.flaws)?t.flaws.slice():[];slRefresh();
   gTouch={stop:!!t,kz:!!t};S.ackKey="";
+  kzTouched=!!(t&&t.kz);if(t&&!t.kz&&t.time)gTouch.kz=false;autoKz();
   $("#t-err").hidden=true;$("#t-del").hidden=!t;
   initPhotos(t);
   pnlDirty=false;
@@ -2146,6 +2170,8 @@ $("#trade-form").addEventListener("submit",async function(e){
   if(!date){err.textContent="Pick the trade date.";err.hidden=false;return}
   if(pv==null){err.textContent="Enter the P&L, or fill in entry, exit and size so it is calculated.";err.hidden=false;return}
   if(SL.foc&&Number($("#t-foc").value)<9&&!FLAWS.length){err.textContent="Pick at least one flaw for a focus score under 9.";err.hidden=false;return}
+  var tin=parseTimeIn($("#t-time").value),xin=parseTimeIn($("#t-xtime").value);
+  if(!tin||!xin){err.textContent="Time not recognised. Paste it like 2026.12.03 17:09:48 or type 17:09:48.";err.hidden=false;return}
   var ws=softWarnings(date,getRadio("t-dir"),!(S.editing&&S.editing.id));
   if(!(S.editing&&S.editing.id)){
     var miss=CHECKS.filter(function(k){return !$("#c-"+k).checked}).length;
@@ -2158,7 +2184,7 @@ $("#trade-form").addEventListener("submit",async function(e){
   var c=calc(),old=S.editing&&S.editing.id?S.docs[S.editing.id]:null;
   var pnl=(c&&!pnlDirty)?c.exact:round2(pv);
   var check={};CHECKS.forEach(function(k){check[k]=$("#c-"+k).checked});
-  var doc={kind:"trade",date:date,time:$("#t-time").value||"",xtime:$("#t-xtime").value||"",dir:getRadio("t-dir"),type:$("#t-type").value,
+  var doc={kind:"trade",date:date,time:tin.t,xtime:xin.t,dir:getRadio("t-dir"),type:$("#t-type").value,
     entry:numOrNull($("#t-entry").value),stop:numOrNull($("#t-stop").value),exit:numOrNull($("#t-exit").value),lots:numOrNull($("#t-lots").value),
     pnl:pnl,points:c?c.pts:null,risk:c&&c.risk!=null?c.risk:null,check:check,
     notes:$("#t-notes").value.trim(),photos:PH.paths.slice(),acct:S.acct,kz:$("#t-kz").value,pexit:numOrNull($("#t-pexit").value),gchecks:gradeChecks(),gradeAuto:gradeAuto(),gradeOvr:$("#t-gov").value,grade:gradeFinal(),followup:$("#t-fu").value,vault:$("#t-vault").checked,vaultRm:$("#t-vault").checked?false:!!(old&&(old.vaultRm||old.vault)),emo:SL.emo?Number($("#t-emo").value):null,foc:SL.foc?Number($("#t-foc").value):null,flaws:(SL.foc&&Number($("#t-foc").value)<9)?FLAWS.slice():[],biasCall:biasState().fresh?biasState().label:"",createdAt:old&&old.createdAt?old.createdAt:Date.now()};
@@ -2189,7 +2215,14 @@ $("#bias-form").addEventListener("submit",async function(e){
 ["t-entry","t-stop","t-exit","t-lots"].forEach(function(id){$("#"+id).addEventListener("input",recalc)});
 $$('input[name="t-dir"]').forEach(function(r){r.addEventListener("change",recalc)});
 $("#t-pnl").addEventListener("input",function(e){if(e.isTrusted)pnlDirty=true});
-$("#t-time").addEventListener("input",holdRefresh);$("#t-xtime").addEventListener("input",holdRefresh);
+["t-time","t-xtime"].forEach(function(id){
+  var el=$("#"+id);
+  function norm(){var r=parseTimeIn(el.value);if(r&&r.t){el.value=r.t;if(id==="t-time"&&r.d)$("#t-date").value=r.d}holdRefresh();if(id==="t-time")autoKz()}
+  el.addEventListener("paste",function(){setTimeout(norm,0)});
+  el.addEventListener("blur",norm);
+  el.addEventListener("input",function(){holdRefresh();if(id==="t-time")autoKz()});
+});
+$("#t-kz").addEventListener("change",function(e){if(e.isTrusted){kzTouched=true;autoKz()}});
 
 /* ---------- settings inputs ---------- */
 function saveSettings(patch){return saveDoc(settingsKey(),Object.assign({kind:"settings"},cfg(),patch))}
